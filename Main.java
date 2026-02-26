@@ -216,9 +216,34 @@ class UserManager {
         return true;
     }
 
+    public boolean deleteUser(String username) {
+        if ("admin".equals(username)) {
+            addLog("system", "删除用户", "失败", "禁止删除管理员账号");
+            return false;
+        }
+        if (userMap.containsKey(username)) {
+            userMap.remove(username);
+            addLog("system", "删除用户", "成功", "删除用户：" + username);
+            return true;
+        }
+        addLog("system", "删除用户", "失败", "用户" + username + "不存在");
+        return false;
+    }
 
-
-
+    public boolean updateUserStatus(String username, String status) {
+        User user = userMap.get(username);
+        if (user == null) {
+            addLog("system", "状态修改", "失败", "用户不存在");
+            return false;
+        }
+        if ("admin".equals(username)) {
+            addLog("system", "状态修改", "失败", "管理员账号无法禁用");
+            return false;
+        }
+        user.setStatus(status);
+        addLog("system", "状态修改", "成功", "用户" + username + "状态已修改为：" + status);
+        return true;
+    }
 
     public List<User> getAllUsers() {
         return new ArrayList<>(userMap.values());
@@ -426,4 +451,33 @@ class UserPermissionSystem {
             System.out.println("\n  用户已存在，添加失败！");
         }
     }
+
+    private static void deleteUserMenu() {
+        System.out.println("\n======================================");
+        System.out.println("               删除用户");
+        System.out.println("======================================");
+        System.out.print("  输入要删除的用户名：");
+        String username = scanner.nextLine().trim();
+        if (userManager.deleteUser(username)) {
+            System.out.println("\n  用户删除成功！");
+        } else {
+            System.out.println("\n  删除失败：用户不存在或无法删除管理员！");
+        }
+    }
+
+    private static void updateUserStatusMenu() {
+        System.out.println("\n======================================");
+        System.out.println("             修改用户状态");
+        System.out.println("======================================");
+        System.out.print("  输入用户名：");
+        String username = scanner.nextLine().trim();
+        System.out.print("  输入新状态（正常/禁用）：");
+        String status = scanner.nextLine().trim();
+        if (userManager.updateUserStatus(username, status)) {
+            System.out.println("\n  状态修改成功！");
+        } else {
+            System.out.println("\n  状态修改失败！");
+        }
+    }
+
 }
