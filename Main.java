@@ -480,4 +480,42 @@ class UserPermissionSystem {
         }
     }
 
+    private static void queryUserMenu() {
+        System.out.println("\n======================================");
+        System.out.println("               用户查询");
+        System.out.println("======================================");
+        System.out.print("  输入要查询的用户名：");
+        String username = scanner.nextLine().trim();
+        List<User> users = userManager.getAllUsers();
+        boolean found = false;
+        System.out.println("\n  查询结果：");
+        for (User u : users) {
+            if (u.getUsername().contains(username)) {
+                System.out.println("  用户名：" + u.getUsername() + "  角色：" + u.getRole() + "  状态：" + u.getStatus());
+                found = true;
+            }
+        }
+        if (!found) {
+            System.out.println("  未找到匹配的用户信息");
+        }
+        userManager.addLog(currentUser.getUsername(), "用户查询", "成功", "查询关键字：" + username);
+    }
+
+    private static void showAllUsers() {
+        System.out.println("\n======================================");
+        System.out.println("               全部用户");
+        System.out.println("======================================");
+        List<User> users = userManager.getAllUsers();
+        if (users.isEmpty()) {
+            System.out.println("  暂无用户数据");
+            return;
+        }
+        for (int i = 0; i < users.size(); i++) {
+            User u = users.get(i);
+            System.out.println("  " + (i + 1) + ". 用户名：" + u.getUsername() +
+                    "  权限：" + u.getRole() +
+                    "  状态：" + u.getStatus());
+        }
+        System.out.println("\n  总计：" + users.size() + " 个用户");
+    }
 }
