@@ -22,7 +22,8 @@ class PermissionDeniedException extends Exception {
 }
 
 // 用户实体类
-class User {
+class User
+{
     private String username;
     private String password;
     private String role;
@@ -104,7 +105,8 @@ class User {
 }
 
 // 操作日志实体
-class OperationLog {
+class OperationLog
+{
     private LocalDateTime operateTime;
     private String username;
     private String operateType;
@@ -139,13 +141,15 @@ class OperationLog {
 }
 
 // 权限服务接口
-interface PermissionService {
+interface PermissionService
+{
     boolean checkPermission(String functionCode) throws PermissionDeniedException;
     String getRoleName();
 }
 
 // 管理员权限实现
-class AdminPermission implements PermissionService {
+class AdminPermission implements PermissionService
+{
     @Override
     public boolean checkPermission(String functionCode) throws PermissionDeniedException {
         return true;
@@ -158,7 +162,8 @@ class AdminPermission implements PermissionService {
 }
 
 // 普通用户权限实现
-class NormalUserPermission implements PermissionService {
+class NormalUserPermission implements PermissionService
+{
     @Override
     public boolean checkPermission(String functionCode) throws PermissionDeniedException {
         if ("QUERY".equals(functionCode) || "LOGOUT".equals(functionCode) || "VIEW_SELF".equals(functionCode) || "UPDATE_PWD".equals(functionCode)) {
@@ -174,7 +179,8 @@ class NormalUserPermission implements PermissionService {
 }
 
 // 用户业务管理类
-class UserManager {
+class UserManager
+{
     private Map<String, User> userMap;
     private List<OperationLog> logList;
 
@@ -192,10 +198,13 @@ class UserManager {
         userMap.put(user1.getUsername(), user1);
     }
 
-    public User login(String username, String password) {
+    public User login(String username, String password)
+    {
         User user = userMap.get(username);
-        if (user != null && user.getPassword().equals(password)) {
-            if ("禁用".equals(user.getStatus())) {
+        if (user != null && user.getPassword().equals(password))
+        {
+            if ("禁用".equals(user.getStatus()))
+            {
                 addLog(username, "用户登录", "失败", "账号已被管理员禁用");
                 return null;
             }
@@ -206,8 +215,10 @@ class UserManager {
         return null;
     }
 
-    public boolean addUser(User user) {
-        if (userMap.containsKey(user.getUsername())) {
+    public boolean addUser(User user)
+    {
+        if (userMap.containsKey(user.getUsername()))
+        {
             addLog("system", "添加用户", "失败", "用户" + user.getUsername() + "已存在");
             return false;
         }
@@ -216,12 +227,15 @@ class UserManager {
         return true;
     }
 
-    public boolean deleteUser(String username) {
-        if ("admin".equals(username)) {
+    public boolean deleteUser(String username)
+            {
+        if ("admin".equals(username))
+        {
             addLog("system", "删除用户", "失败", "禁止删除管理员账号");
             return false;
         }
-        if (userMap.containsKey(username)) {
+        if (userMap.containsKey(username))
+        {
             userMap.remove(username);
             addLog("system", "删除用户", "成功", "删除用户：" + username);
             return true;
@@ -259,7 +273,8 @@ class UserManager {
         log.saveToFile();
     }
 
-    public void loadUserData() {
+    public void loadUserData()
+    {
         File file = new File("user_data.dat");
         if (!file.exists()) {
             return;
@@ -272,12 +287,14 @@ class UserManager {
                     userMap.put(user.getUsername(), user);
                 }
             }
-        } catch (IOException e) {
+        } catch (IOException e)
+        {
             System.out.println("用户数据加载失败：" + e.getMessage());
         }
     }
 
-    public void saveUserData() {
+    public void saveUserData()
+    {
         try (BufferedWriter bw = new BufferedWriter(new FileWriter("user_data.dat"))) {
             for (User user : userMap.values()) {
                 bw.write(user.toString());
@@ -290,7 +307,8 @@ class UserManager {
 }
 
 // 系统主类
-class UserPermissionSystem {
+class UserPermissionSystem
+{
     private static User currentUser;
     private static PermissionService permissionService;
     private static UserManager userManager = new UserManager();
@@ -308,7 +326,8 @@ class UserPermissionSystem {
         showLoginMenu();
     }
 
-    private static void showLoginMenu() {
+    private static void showLoginMenu()
+    {
         while (currentUser == null) {
             System.out.println("\n======================================");
             System.out.println("                 登录界面");
@@ -333,7 +352,8 @@ class UserPermissionSystem {
         showMainMenu();
     }
 
-    private static void doLogin() {
+    private static void doLogin()
+    {
         System.out.println("\n======================================");
         System.out.print("  请输入用户名：");
         String username = scanner.nextLine().trim();
@@ -354,7 +374,8 @@ class UserPermissionSystem {
         }
     }
 
-    private static void showMainMenu() {
+    private static void showMainMenu()
+    {
         while (true) {
             System.out.println("\n======================================");
             System.out.println("                 主菜单");
@@ -397,7 +418,8 @@ class UserPermissionSystem {
         }
     }
 
-    private static void userManageMenu() {
+    private static void userManageMenu()
+    {
         while (true) {
             System.out.println("\n======================================");
             System.out.println("               用户管理");
@@ -424,7 +446,8 @@ class UserPermissionSystem {
         }
     }
 
-    private static void addUserMenu() {
+    private static void addUserMenu()
+    {
         System.out.println("\n======================================");
         System.out.println("               添加用户");
         System.out.println("======================================");
@@ -452,7 +475,8 @@ class UserPermissionSystem {
         }
     }
 
-    private static void deleteUserMenu() {
+    private static void deleteUserMenu()
+    {
         System.out.println("\n======================================");
         System.out.println("               删除用户");
         System.out.println("======================================");
@@ -465,7 +489,8 @@ class UserPermissionSystem {
         }
     }
 
-    private static void updateUserStatusMenu() {
+    private static void updateUserStatusMenu()
+    {
         System.out.println("\n======================================");
         System.out.println("             修改用户状态");
         System.out.println("======================================");
@@ -480,7 +505,8 @@ class UserPermissionSystem {
         }
     }
 
-    private static void queryUserMenu() {
+    private static void queryUserMenu()
+    {
         System.out.println("\n======================================");
         System.out.println("               用户查询");
         System.out.println("======================================");
@@ -501,7 +527,8 @@ class UserPermissionSystem {
         userManager.addLog(currentUser.getUsername(), "用户查询", "成功", "查询关键字：" + username);
     }
 
-    private static void showAllUsers() {
+    private static void showAllUsers()
+    {
         System.out.println("\n======================================");
         System.out.println("               全部用户");
         System.out.println("======================================");
@@ -510,7 +537,8 @@ class UserPermissionSystem {
             System.out.println("  暂无用户数据");
             return;
         }
-        for (int i = 0; i < users.size(); i++) {
+        for (int i = 0; i < users.size(); i++)
+        {
             User u = users.get(i);
             System.out.println("  " + (i + 1) + ". 用户名：" + u.getUsername() +
                     "  权限：" + u.getRole() +
@@ -518,4 +546,56 @@ class UserPermissionSystem {
         }
         System.out.println("\n  总计：" + users.size() + " 个用户");
     }
+
+    private static void showSelfInfo()
+    {
+        System.out.println("\n======================================");
+        System.out.println("               个人信息");
+        System.out.println("======================================");
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
+        System.out.println("  用户名：" + currentUser.getUsername());
+        System.out.println("  角色：" + ("ADMIN".equals(currentUser.getRole()) ? "系统管理员" : "普通用户"));
+        System.out.println("  状态：" + currentUser.getStatus());
+        System.out.println("  创建时间：" + currentUser.getCreateTime().format(formatter));
+        userManager.addLog(currentUser.getUsername(), "查看个人信息", "成功", "查看自身资料");
+    }
+
+    private static void updatePassword()
+    {
+        System.out.println("\n======================================");
+        System.out.println("               修改密码");
+        System.out.println("======================================");
+        System.out.print("  请输入原密码：");
+        String oldPwd = scanner.nextLine().trim();
+        if (!oldPwd.equals(currentUser.getPassword())) {
+            System.out.println("\n  原密码错误！修改失败");
+            userManager.addLog(currentUser.getUsername(), "修改密码", "失败", "原密码验证失败");
+            return;
+        }
+
+        System.out.print("  请输入新密码：");
+        String newPwd = scanner.nextLine().trim();
+        System.out.print("  请确认新密码：");
+        String confirmPwd = scanner.nextLine().trim();
+
+        if (newPwd.isEmpty())
+        {
+            System.out.println("\n  新密码不能为空！");
+            userManager.addLog(currentUser.getUsername(), "修改密码", "失败", "密码为空");
+            return;
+        }
+
+        if (!newPwd.equals(confirmPwd))
+        {
+            System.out.println("\n  两次密码输入不一致！");
+            userManager.addLog(currentUser.getUsername(), "修改密码", "失败", "两次输入不一致");
+            return;
+        }
+
+        currentUser.setPassword(newPwd);
+        userManager.saveUserData();
+        System.out.println("\n  密码修改成功！请牢记新密码。");
+        userManager.addLog(currentUser.getUsername(), "修改密码", "成功", "密码已更新");
+    }
+
 }
